@@ -387,6 +387,7 @@ func TestCloudReadOnlyAllowsCommonReads(t *testing.T) {
 		{"aws", []string{"sts", "get-caller-identity"}},
 		{"aws", []string{"logs", "filter-log-events", "--log-group-name", "/aws/eks/prod/cluster"}},
 		{"aws", []string{"s3", "ls", "s3://bucket"}},
+		{"aws", []string{"logs", "tail", "/aws/lambda/checkout", "--since", "30m"}},
 		{"aws", []string{"--region", "us-east-1", "eks", "describe-cluster", "--name", "prod"}},
 		{"gcloud", []string{"compute", "instances", "list", "--format=json"}},
 		{"gcloud", []string{"compute", "instances", "describe", "web-1", "--zone", "us-central1-a"}},
@@ -578,5 +579,15 @@ func TestToolSchemasDeclareRequiredFields(t *testing.T) {
 				t.Fatalf("tool %s: %q not marked required", tool.Name, field)
 			}
 		}
+	}
+}
+
+func TestHasFlag(t *testing.T) {
+	args := []string{"ec2", "describe-instances", "--profile=prod"}
+	if !hasFlag(args, "--profile") || !hasFlag([]string{"--profile", "prod"}, "--profile") {
+		t.Fatal("hasFlag missed an existing --profile")
+	}
+	if hasFlag([]string{"--profile-name", "x"}, "--profile") {
+		t.Fatal("hasFlag matched a different flag")
 	}
 }

@@ -179,3 +179,29 @@ func TestRejectedTokenFailsClosedWithHint(t *testing.T) {
 		t.Fatalf("why = %v, want a DEVMIND_TOKEN hint", decision.Why)
 	}
 }
+
+// DevMind's /evaluate applies its production rules from `environment`; it
+// ignored affects_production, so production changes were judged as non-prod.
+func TestEvaluateActionSendsProductionEnvironment(t *testing.T) {
+	var got []evaluateRequest
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body evaluateRequest
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		got = append(got, body)
+		_, _ = w.Write([]byte(`{"decision":"REVIEW","risk_score":40}`))
+	}))
+	defer server.Close()
+
+	engine := NewDevMindEngine(server.URL, "")
+	for _, prod := range []bool{true, false} {
+		if _, err := engine.EvaluateAction(context.Background(), "agent", "bash", "execute", "map[command:kubectl rollout restart deploy/api]", prod); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got[0].Environment != "production" || !got[0].AffectsProduction {
+		t.Fatalf("production action sent %+v, want environment=production", got[0])
+	}
+	if got[1].Environment != "" {
+		t.Fatalf("non-production action sent environment %q, want none", got[1].Environment)
+	}
+}
