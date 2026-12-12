@@ -728,6 +728,17 @@ func cloudCommandPath(args []string) []string {
 // isCloudReadOnlyCommand reports whether args (without the binary) is a
 // command cloud_read recognizes as a pure read for provider. Anything it
 // does not recognize returns false.
+// hasFlag reports whether args already carry flag, as `--flag value` or
+// `--flag=value`.
+func hasFlag(args []string, flag string) bool {
+	for _, a := range args {
+		if a == flag || strings.HasPrefix(a, flag+"=") {
+			return true
+		}
+	}
+	return false
+}
+
 func isCloudReadOnlyCommand(provider string, args []string) bool {
 	path := cloudCommandPath(args)
 	if len(path) < 2 {
@@ -738,6 +749,9 @@ func isCloudReadOnlyCommand(provider string, args []string) bool {
 		service, op := path[0], path[1]
 		if service == "s3" {
 			return op == "ls"
+		}
+		if service == "logs" && op == "tail" {
+			return true
 		}
 		if awsSecretReads[op] {
 			return false
@@ -819,10 +833,12 @@ func cloudReadTool(sre config.SreConfig) Tool {
 				return "", fmt.Errorf("cloud_read is read-only and only runs known read operations (describe/list/get/show), not %v -- use the shell tool instead, which goes through governance as a possible change", args)
 			}
 			if sre.Cloud.Profile != "" {
-				switch provider {
-				case "aws":
+				// Only when the model didn't already pass one: a repeated
+				// --profile is at best redundant and at worst rejected.
+				switch {
+				case provider == "aws" && !hasFlag(args, "--profile"):
 					args = append(args, "--profile", sre.Cloud.Profile)
-				case "az":
+				case provider == "az" && !hasFlag(args, "--subscription"):
 					args = append(args, "--subscription", sre.Cloud.Profile)
 				}
 			}

@@ -89,6 +89,10 @@ type evaluateRequest struct {
 	Operation         string `json:"operation"`
 	Payload           string `json:"payload"`
 	AffectsProduction bool   `json:"affects_production,omitempty"`
+	// Environment is what DevMind's /evaluate reads to apply its
+	// production rules; affects_production alone was ignored there, so
+	// production changes sent through Grantline were judged as non-prod.
+	Environment string `json:"environment,omitempty"`
 }
 
 type evaluateChangeRequest struct {
@@ -103,7 +107,11 @@ type evaluateChangeRequest struct {
 // EvaluateAction fails closed: transport failures, HTTP failures, malformed
 // bodies, and unknown decisions are all converted to REVIEW, never ALLOW.
 func (d *DevMindEngine) EvaluateAction(ctx context.Context, agentID, tool, operation, payload string, affectsProduction bool) (*EvaluateResponse, error) {
-	body, err := json.Marshal(evaluateRequest{AgentID: agentID, Tool: tool, Operation: operation, Payload: payload, AffectsProduction: affectsProduction})
+	request := evaluateRequest{AgentID: agentID, Tool: tool, Operation: operation, Payload: payload, AffectsProduction: affectsProduction}
+	if affectsProduction {
+		request.Environment = "production"
+	}
+	body, err := json.Marshal(request)
 	if err != nil {
 		return nil, err
 	}

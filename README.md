@@ -47,7 +47,7 @@ Every action gets a verdict before it runs:
 | **ALLOW** | Reads: the native read-only tools, and shell lines made only of recognized reads (`ls`, `cat`, `kubectl get`, `git status`, `aws ... describe-*`) |
 | **REVIEW** | Anything that can change state: you approve or reject it |
 | **ESCALATE** | Destructive infrastructure changes on production with organization-wide blast radius |
-| **BLOCK** | Catastrophic commands (`rm -rf /`, `mkfs`, `curl ... \| sh`, `DROP DATABASE`, ...) never run |
+| **BLOCK** | Catastrophic commands (`rm -rf /`, `mkfs`, `curl ... \| sh`, `DROP DATABASE`, ...) and irreversible cloud actions (full-admin grants, audit logging turned off, data made public, backups deleted, instance credentials read from the metadata service) never run |
 
 ## Install
 
