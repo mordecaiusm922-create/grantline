@@ -374,3 +374,19 @@ func splitCommands(line string) [][]string {
 	flushCommand()
 	return commands
 }
+
+// cloudCLIs are the provider CLIs whose state-changing commands count as
+// infrastructure changes for environment resolution.
+var cloudCLIs = map[string]bool{"aws": true, "az": true, "gcloud": true, "gsutil": true, "bq": true}
+
+// invokesCloudCLI reports whether any command on the line runs a cloud
+// provider CLI, after wrappers such as sudo or env are stripped.
+func invokesCloudCLI(line string) bool {
+	for _, argv := range splitCommands(line) {
+		argv = stripWrappers(argv)
+		if len(argv) > 0 && cloudCLIs[normalizeBinary(argv[0])] {
+			return true
+		}
+	}
+	return false
+}

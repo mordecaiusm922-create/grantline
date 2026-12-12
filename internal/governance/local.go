@@ -71,7 +71,8 @@ var catastrophic = []struct {
 	{"exposing data to the whole internet",
 		regexp.MustCompile(`(?i)\bgsutil\b[^\n|;&]*\b(?:iam|acl)\s+ch\b[^\n|;&]*\ball(?:authenticated)?users\b` +
 			`|\bgcloud\b[^\n|;&]*\badd-iam-policy-binding\b[^\n|;&]*--member[=\s]+["']?all(?:authenticated)?users\b` +
-			`|\baws\b[^\n|;&]*\bs3api\s+(?:delete-public-access-block\b|put-bucket-acl\b[^\n|;&]*public-read)`)},
+			`|\baws\b[^\n|;&]*\bs3api\s+(?:delete-public-access-block\b|put-bucket-acl\b[^\n|;&]*public-read)` +
+			`|\baz\b[^\n|;&]*\bstorage\s+container\s+(?:create|set-permission)\b[^\n|;&]*--public-access\s+["']?(?:blob|container)\b`)},
 	{"destroying backups or encryption keys",
 		regexp.MustCompile(`(?i)\baws\b[^\n|;&]*\brds\s+delete-db-(?:instance|cluster)\b[^\n|;&]*--skip-final-snapshot\b` +
 			`|\baws\b[^\n|;&]*\b(?:backup\s+delete-recovery-point|kms\s+schedule-key-deletion)\b` +

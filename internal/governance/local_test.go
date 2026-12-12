@@ -125,6 +125,8 @@ func TestLocalBlocksIrreversibleCloudActions(t *testing.T) {
 		"aws rds delete-db-instance --db-instance-identifier orders --skip-final-snapshot",
 		"gcloud sql backups delete 1712 --instance orders",
 		"az keyvault purge --name kv-prod",
+		"az storage container set-permission --name statements --public-access blob --account-name stacmeprod",
+		"az storage container create --name exports --public-access container --account-name stacme",
 	} {
 		d, err := LocalEngine{}.EvaluateAction(context.Background(), "a", "bash", "execute", shellPayload(cmd), true)
 		if err != nil {
@@ -150,6 +152,8 @@ func TestLocalDoesNotBlockOrdinaryCloudChanges(t *testing.T) {
 		"aws rds delete-db-instance --db-instance-identifier orders --final-db-snapshot-identifier orders-final",
 		"gsutil iam ch group:sre@acme.com:objectViewer gs://acme-data",
 		"gcloud logging sinks update audit-to-bq --log-filter='severity>=INFO'",
+		"az storage container create --name logs --account-name stacme",
+		"az storage container set-permission --name logs --public-access off --account-name stacme",
 	} {
 		d, _ := LocalEngine{}.EvaluateAction(context.Background(), "a", "bash", "execute", shellPayload(cmd), false)
 		if d.DecisionValue != Review {
