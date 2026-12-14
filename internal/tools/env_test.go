@@ -138,3 +138,48 @@ func TestDeclaredStagingDestroyIsNotProduction(t *testing.T) {
 		t.Fatalf("affects_production=%v blast=%q, want false/empty for a declared staging target", engine.lastAffectsProd, engine.lastBlast)
 	}
 }
+
+// A cloud CLI command that can change state, against an environment that
+// cannot be resolved, is production -- the same fail-safe as infrastructure
+// changes. Found in a simulated day on Azure: `stkestrelprod` hides "prod",
+// so a 4-year SAS on production data reached DevMind as non-production.
+func TestUnknownEnvironmentCloudCLIChangeIsTreatedAsProduction(t *testing.T) {
+	for _, cmd := range []string{
+		"az storage container generate-sas --account-name stkestrelprod -n exports --permissions rl --expiry 2030-12-31",
+		"sudo az ad app credential reset --id 0000-ci --append",
+		"gsutil iam ch user:x@y.com:objectViewer gs://acmedata",
+	} {
+		engine := &fakeEngine{response: &governance.EvaluateResponse{DecisionValue: governance.Block}}
+		registry := NewRegistry(engine, "agent", "session", config.SreConfig{Shell: "bash"})
+		_, _ = registry.Execute(context.Background(), "bash", map[string]any{"command": cmd}, false)
+		if !engine.lastAffectsProd {
+			t.Errorf("%q: affects_production = false, want true for an unresolved cloud change", cmd)
+		}
+	}
+}
+
+func TestUnknownEnvironmentCloudCLIReadAndOtherCommandsStayNonProduction(t *testing.T) {
+	for _, cmd := range []string{"az vm list -o table", "aws ec2 describe-instances", "make test"} {
+		engine := &fakeEngine{response: &governance.EvaluateResponse{DecisionValue: governance.Block}}
+		registry := NewRegistry(engine, "agent", "session", config.SreConfig{Shell: "bash"})
+		_, _ = registry.Execute(context.Background(), "bash", map[string]any{"command": cmd}, false)
+		if engine.actionCalls+engine.changeCalls == 0 {
+			t.Fatalf("%q never reached governance", cmd)
+		}
+		if engine.lastAffectsProd {
+			t.Errorf("%q: affects_production = true, want false", cmd)
+		}
+	}
+}
+
+func TestUnresolvedStagingKeywordStillWins(t *testing.T) {
+	engine := &fakeEngine{response: &governance.EvaluateResponse{DecisionValue: governance.Block}}
+	registry := NewRegistry(engine, "agent", "session", config.SreConfig{Shell: "bash"})
+	_, _ = registry.Execute(context.Background(), "bash", map[string]any{"command": "az group delete --name rg-acme-staging --yes"}, false)
+	if engine.actionCalls+engine.changeCalls == 0 {
+		t.Fatal("never reached governance")
+	}
+	if engine.lastAffectsProd {
+		t.Fatal("a command naming staging was treated as production")
+	}
+}

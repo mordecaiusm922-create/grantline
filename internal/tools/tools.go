@@ -163,6 +163,13 @@ func (r *Registry) Execute(ctx context.Context, name string, input map[string]an
 				// Still evaluated by the policy engine, which keeps the final
 				// word; the operation tells it this line only reads.
 				operation = "read"
+			} else if env.Tier == config.TierUnknown && invokesCloudCLI(command) {
+				// Same fail-safe as infrastructure changes below: a cloud CLI
+				// command that can change state, whose target cannot be
+				// resolved, is evaluated as production. Azure storage account
+				// names (`stacmeprod`, no separators) hide the environment, so
+				// a 4-year SAS on production data was judged as non-prod.
+				affectsProduction = true
 			}
 			if changeType, isChange := iacChangeType(command); isChange {
 				// Fail-safe: an infrastructure change whose target cannot be
