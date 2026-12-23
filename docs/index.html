@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grantline — deploy AI agents that only touch what you approved</title>
-<meta name="description" content="Grantline is the open-source harness SRE, DevOps, Platform and Cloud Security teams use to deploy AI agents on their infrastructure. Every action is policy-gated before it runs.">
-<meta property="og:title" content="Grantline — deploy AI agents that only touch what you approved">
-<meta property="og:description" content="Open-source agent harness for SRE, DevOps, Platform and Cloud Security teams. Every change policy-gated.">
+<title>Grantline — AI agents for infrastructure that ask before they change it</title>
+<meta name="description" content="Grantline is an open-source harness for running AI agents on infrastructure, built for SRE, DevOps, Platform and Cloud Security. A policy checks every action before it runs.">
+<meta property="og:title" content="Grantline — AI agents for infrastructure that ask before they change it">
+<meta property="og:description" content="Open-source agent harness for SRE, DevOps, Platform and Cloud Security. A policy checks every action before it runs.">
 <meta property="og:image" content="screenshots/welcome.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -95,9 +95,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
   <header class="hero">
     <div>
-      <span class="eyebrow">Open source · Apache-2.0 · formerly Loom · for SRE, DevOps, Platform &amp; Cloud Security teams</span>
-      <h1>Deploy AI agents that only touch <span class="grad">what you approved.</span></h1>
-      <p class="lead">Grantline is the harness your team uses to run AI agents on its infrastructure: infrastructure-native tools, your environments, a deterministic policy gate on every action, and an audit trail. Agents investigate with read-only tools and propose changes; nothing runs without a verdict, so a <code>terraform destroy</code> on prod never slips through.</p>
+      <span class="eyebrow">Open source · Apache-2.0 · formerly Loom · early release for SRE, DevOps, Platform &amp; Cloud Security</span>
+      <h1>AI agents for your infrastructure that <span class="grad">ask before they change it.</span></h1>
+      <p class="lead">Grantline is an open-source harness for running AI agents on infrastructure: infrastructure-native tools, your environments, a deterministic policy gate on every action, and a local audit trail. Agents investigate with read-only tools and propose changes. With the built-in policy, a <code>terraform destroy</code> waits for your yes.</p>
       <div class="ctas">
         <a class="btn primary" href="#install">Get started</a>
         <a class="btn" href="https://github.com/mordecaiusm922-create/grantline">View on GitHub</a>
@@ -119,12 +119,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <section id="how">
   <div class="wrap">
-    <h2>The model thinks. Grantline acts. DevMind decides.</h2>
+    <h2>The model thinks. A policy decides. Grantline acts.</h2>
     <p class="sub">The model provider is replaceable. The policy gate is not: it runs before every tool call, including reads, and fails closed.</p>
     <div class="flow">
       <div class="step"><span class="tag">01</span><b>Model</b><span>Claude, OpenAI, Groq, Ollama or any OpenAI-compatible endpoint proposes the next action.</span></div>
       <div class="step"><span class="tag">02</span><b>Grantline</b><span>Parses the real argv, resolves the target environment, redacts secrets, classifies the change.</span></div>
-      <div class="step"><span class="tag">03</span><b>DevMind</b><span>Deterministic policy engine, no LLM in the decision path. Returns a verdict plus an audit id.</span></div>
+      <div class="step"><span class="tag">03</span><b>Policy</b><span>Deterministic, no LLM in the decision path. The built-in policy needs no account; DevMind is an optional engine with finer verdicts.</span></div>
       <div class="step"><span class="tag">04</span><b>Your infra</b><span>Only allowed actions run. Everything lands in a per-session timeline for the postmortem.</span></div>
     </div>
     <div class="decisions">
@@ -140,8 +140,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="grid">
       <div class="card"><h3>Argv-level change classification</h3><p><code>terraform -chdir=x apply</code>, <code>kubectl --context prod delete</code>, <code>iex</code>, <code>bash -c "..."</code>: caught by parsing argv, not by substring matching. The evasion test suite only grows.</p></div>
       <div class="card"><h3>Knows which cluster is prod</h3><p>Declare your contexts, cloud profiles and workspaces once. An unresolved target is treated as production, and a red PROD badge stays on screen.</p></div>
-      <div class="card"><h3>Secrets never reach the model</h3><p>Credential files are refused; every tool output is redacted (cloud keys, JWTs, tokens, Kubernetes Secret data) before it goes to the provider.</p></div>
-      <div class="card"><h3>Native, shell-free investigation</h3><p><code>k8s_get</code>, <code>k8s_logs</code>, <code>cloud_read</code>, <code>metrics_query</code> for Prometheus, Grafana and Datadog: structured, condensed, no injection surface.</p></div>
+      <div class="card"><h3>Secrets are filtered before the model</h3><p>Common credential files are refused, and tool output is redacted (cloud keys, JWTs, tokens, Kubernetes Secret data) before it goes to the provider. Best effort: still use credentials scoped to the task.</p></div>
+      <div class="card"><h3>Native, shell-free investigation</h3><p><code>k8s_get</code>, <code>k8s_logs</code>, <code>cloud_read</code>, <code>metrics_query</code> for Prometheus, Grafana and Datadog: structured, condensed, no shell to inject into.</p></div>
       <div class="card"><h3>Rehearse before you touch prod</h3><p><code>--dry-run</code> skips every mutating call while reads still run, so you can rehearse a runbook or a risky change for real.</p></div>
       <div class="card"><h3>Made for incidents and CI</h3><p>Runbooks, session resume for on-call handoffs, cost accounting, MCP servers as governed tools, and <code>--non-interactive</code> gates for pipelines.</p></div>
     </div>
@@ -154,7 +154,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <p class="sub">Real renders of <code>grantline chat</code>, not mockups.</p>
     <div class="shots">
       <figure><img src="screenshots/investigating.png" alt="Grantline investigating a crash-looping pod" loading="lazy"><figcaption>Investigating an OOMKilled pod with read-only tools and a live plan.</figcaption></figure>
-      <figure><img src="screenshots/blocked.png" alt="DevMind blocks a namespace deletion in production" loading="lazy"><figcaption>DevMind blocks <code>kubectl delete namespace</code> on prod. Grantline does not retry around it.</figcaption></figure>
+      <figure><img src="screenshots/blocked.png" alt="DevMind blocks a namespace deletion in production" loading="lazy"><figcaption>With DevMind connected, <code>kubectl delete namespace</code> on prod is blocked. Grantline does not retry around it.</figcaption></figure>
       <figure><img src="screenshots/review.png" alt="A production change waits for human review" loading="lazy"><figcaption>A production change waits for a human, with the audit id.</figcaption></figure>
       <figure><img src="screenshots/welcome.png" alt="Grantline welcome screen" loading="lazy"><figcaption>The on-call owl. Its eyes follow every decision.</figcaption></figure>
     </div>
@@ -177,7 +177,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <footer>
   <div class="wrap">
-    <span>Grantline · Apache-2.0 · governed by <span style="color:var(--violet)">DevMind</span></span>
+    <span>Grantline · Apache-2.0 · works with <span style="color:var(--violet)">DevMind</span></span>
     <span><a href="https://github.com/mordecaiusm922-create/grantline">GitHub</a> · <a href="https://github.com/mordecaiusm922-create/grantline/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/mordecaiusm922-create/grantline/blob/main/ROADMAP.md">Roadmap</a></span>
   </div>
 </footer>
@@ -187,7 +187,7 @@ const PAL={a:"#8B5CF6",b:"#6D28D9",c:"#EDE9FE",w:"#FFFFFF",k:"#1E1B4B",o:"#F59E0
 const BASE=["..a..........a..","..aa........aa..","..aaaaaaaaaaaa..",".aaaaaaaaaaaaaa.",".aawwaaaaaawwaa.",".awkkwaaaawkkwa.",".awkkwaooawkkwa.",".bawwaaaaaawwab.","bbaccccccccccabb","bbaccccccccccabb",".baccccccccccab.","..aaccccccccaa..","...aaaaaaaaaa...","....oo....oo...."];
 const W=(f,r)=>{const o=BASE.slice();r.forEach((x,i)=>o[f+i]=x);return o};
 const F={idle:BASE,blink:W(4,[".aaaaaaaaaaaaaa.",".aaaaaaaaaaaaaa.",".akkkkaooakkkka.",".baaaaaaaaaaaab."]),look_left:W(5,[".akkwwaaaakkwwa.",".akkwwaooakkwwa."]),look_right:W(5,[".awwkkaaaawwkka.",".awwkkaooawwkka."]),happy:W(4,[".aaaaaaaaaaaaaa.",".aakkaaaaaakkaa.",".akaakaooakaaka.",".baaaaaaaaaaaab."]),alert:W(4,[".aayyaaaaaayyaa.",".aykkyaaaaykkya.",".aykkyaooaykkya.",".bayyaaaaaayyab."]),blocked:W(3,[".akkaaaaaaaakka.",".aaakkaaaakkaaa.",".awrrwaaaawrrwa.",".awrrwaooawrrwa."]),flap:W(7,["bbawwaaaaaawwabb","b.acccccccccca.b","..acccccccccca..","..acccccccccca.."])};
-const SAY={idle:"on call.",thinking:"investigating...",alert:"this needs your eyes.",blocked:"DevMind blocked it.",happy:"done. everything verified."};
+const SAY={idle:"on call.",thinking:"investigating...",alert:"this needs your eyes.",blocked:"the policy blocked it.",happy:"done. everything verified."};
 function pose(s,t){let f="idle",dx=0,dy=0;
  if(s==="thinking"){const fr=["look_left","flap","look_right","flap"];f=fr[Math.floor(t/3)%4];dy=Math.floor(t/3)%2?-1:0}
  else if(s==="alert"){f="alert";if(t<7)dx=t%2?-1:1}
@@ -207,15 +207,15 @@ const STEPS={
   ["Install Grantline","go install github.com/mordecaiusm922-create/grantline/cmd/grantline@latest"],
   ["Make sure Go's bin directory is on your PATH","export PATH=\"$PATH:$(go env GOPATH)/bin\""],
   ["Create a config in your infra repo","grantline init"],
-  ["Add your model key and DevMind token","export ANTHROPIC_API_KEY=sk-ant-...\nexport DEVMIND_TOKEN=dvm_..."],
-  ["Check your setup (shell, kubectl, terraform, DevMind token)","grantline doctor"],
+  ["Add your model key","export ANTHROPIC_API_KEY=sk-ant-..."],
+  ["Check your setup (keys, shell, kubectl, terraform)","grantline doctor"],
   ["Open the agent","grantline chat"]],
  win:[
   ["Install Grantline","go install github.com/mordecaiusm922-create/grantline/cmd/grantline@latest"],
   ["Make sure Go's bin directory is on your PATH","$env:Path += \";$env:USERPROFILE\\go\\bin\""],
   ["Create a config in your infra repo","grantline init"],
-  ["Add your model key and DevMind token","$env:ANTHROPIC_API_KEY = \"sk-ant-...\"\n$env:DEVMIND_TOKEN = \"dvm_...\""],
-  ["Check your setup (shell, kubectl, terraform, DevMind token)","grantline doctor"],
+  ["Add your model key","$env:ANTHROPIC_API_KEY = \"sk-ant-...\""],
+  ["Check your setup (keys, shell, kubectl, terraform)","grantline doctor"],
   ["Open the agent","grantline chat"]]};
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function renderSteps(os){const box=document.getElementById("steps");box.innerHTML="";STEPS[os].forEach(([what,cmd],i)=>{const row=document.createElement("div");row.className="cmd";row.innerHTML='<div class="num">'+(i+1)+'</div><div class="body"><div class="what">'+what+'</div><pre>'+cmd.split("\n").map(l=>'<span class="p">'+(os==="win"?"PS&gt; ":"$ ")+'</span>'+esc(l)).join("\n")+'</pre></div>';const btn=document.createElement("button");btn.className="copy";btn.textContent="Copy";btn.onclick=()=>{navigator.clipboard.writeText(cmd).then(()=>{btn.textContent="Copied";setTimeout(()=>btn.textContent="Copy",1400)})};row.appendChild(btn);box.appendChild(row)})}

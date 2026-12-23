@@ -4,8 +4,8 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 **An AI agent harness for SRE, DevOps, Platform Engineering and Cloud Security
-teams. Agents investigate your infrastructure freely and change it only with
-your approval.**
+work. Agents investigate your infrastructure freely. With the built-in policy,
+they change it only with your approval.**
 
 Grantline runs an AI model inside a harness built for infrastructure work:
 native tools for Kubernetes, cloud CLIs and metrics, awareness of which
@@ -16,6 +16,10 @@ Gemini, OpenRouter, Ollama, any OpenAI-compatible API). The gate is not.
 It is not a general-purpose coding agent. Asked for application features, it
 says so and stays in its domain: Terraform/OpenTofu, Kubernetes/Helm,
 aws/gcloud/az, CI/CD, observability, incidents, IAM and secrets.
+
+> **Status: early (v0.6).** It works today for one person at a terminal, and it
+> is looking for its first teams. If you run AI agents near your
+> infrastructure, [tell us what worries you](https://github.com/mordecaiusm922-create/grantline/issues/new).
 
 > Formerly **Loom** (until v0.5.x). `loom.config.json` and `.loom/` sessions
 > are still read; `grantline init` migrates the config.
@@ -138,7 +142,7 @@ Any OpenAI-compatible API works. Add it to `custom_providers` in
 Ollama is also built in (`providers.ollama`). Models with weak tool calling
 make more mistakes; Grantline still governs every call they make.
 
-## How SRE teams use it
+## What you can use it for
 
 **Investigating an incident.** Point it at the symptom. It reads pods, logs,
 cloud resources and metrics without interrupting you, keeps a step plan, and
@@ -150,8 +154,9 @@ grantline run --resume sess-20261105T091512Z-7f3a9c01 "error rate still climbing
 ```
 
 **Reviewing a change.** Ask it to check a Terraform or Kubernetes change
-before it is applied. `terraform plan` is allowed; `apply`, `destroy`,
-`kubectl apply/delete/scale` and `helm upgrade` always need you.
+before it is applied. With the built-in policy, `terraform plan` is allowed;
+`apply`, `destroy`, `kubectl apply/delete/scale` and `helm upgrade` always need
+you.
 
 ```bash
 grantline run --task security_review "review the terraform change in infra/prod"
@@ -172,7 +177,7 @@ No single layer is trusted on its own:
 
 | Layer | What it does | Limit |
 |---|---|---|
-| Policy gate | Every tool call, reads included, is evaluated before it runs. Engine errors and unknown verdicts become REVIEW, never ALLOW | The local policy is conservative and general; DevMind adds team rules |
+| Policy gate | Every tool call, reads included, is evaluated before it runs. Engine errors and unknown verdicts become REVIEW, never ALLOW | The local policy is conservative and general: it asks about every change it does not recognize as a read |
 | Argv-based classification | Shell lines are split and tokenized as a shell would, wrappers (`sudo`, `env`, `npx`) are stripped, and the real binary and subcommand decide. `terraform -chdir=x apply`, `kubectl --context prod delete`, `bash -c "..."` and `iex` are all caught | New evasion techniques are added to the test suite as they are found |
 | Read allowlist | A shell line runs without asking only if every command on it is a recognized read. Redirection, `$` expansion, wrappers, globs, recursive grep, PowerShell `env:` drives and reads of protected files stay in REVIEW. A labelled corpus fails CI on any false ALLOW | Unrecognized reads ask; that is the intended trade-off |
 | Environment awareness | Calls are resolved against the environments you declare (kube contexts, cloud profiles, paths). An unresolved infrastructure target, or a state-changing `aws`/`az`/`gcloud`/`gsutil`/`bq` command whose target cannot be resolved, is treated as production | Undeclared environments fall back to name heuristics; names without separators (Azure `stacmeprod`) defeat them, so declare your environments |
@@ -185,12 +190,25 @@ Disabling governance for a local experiment requires both
 `governance.enabled=false` and `GRANTLINE_UNSAFE_DISABLE_GOVERNANCE=1`, and
 every such session prints a warning.
 
-## DevMind: rules and approvals for teams
+## DevMind: an optional policy engine (early access)
 
-The local policy protects one person at a terminal. DevMind is the optional
-policy engine for teams: deterministic verdicts with Terraform and Kubernetes
-semantics, risk memory per person and per agent, and an audit trail your
-security team can read. No LLM sits in the decision path.
+The local policy asks about every change. DevMind is an optional hosted engine
+with finer verdicts: it reads Terraform and Kubernetes changes, weighs whether
+the target is production, and remembers the risk each agent has accumulated. No
+LLM sits in the decision path.
+
+Know this before you connect it:
+
+- **It can allow a change without asking you.** Finer verdicts mean that some
+  changes run on their own: many outside production, and some it rates low risk
+  in production, such as adding a bucket or replicas. To confirm every change
+  yourself, keep the local policy.
+- **It receives the input of every tool call**, such as the command line, to
+  evaluate it. Do not put secrets in a command.
+- **Not available yet:** rules defined by each team, approval by a second
+  person from Grantline, and a page where your team reads DevMind's audit
+  records. Today the person at the terminal approves, and the local session
+  file is the trail you can read.
 
 ```bash
 export DEVMIND_TOKEN=dvm_...    # early access: https://devmind-gamma.vercel.app/#request-access
@@ -272,7 +290,7 @@ and per-task routing.
 
 ## Where it is going
 
-Teams will define their own agents in a file and deploy them where they work:
+The plan is for teams to define their own agents in a file and deploy them where they work:
 terminal, GitHub Actions, Kubernetes. This format is **planned, not available
 yet**:
 
