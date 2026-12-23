@@ -1,8 +1,8 @@
 # Grantline roadmap
 
-Grantline (formerly Loom) is the open-source harness SRE, DevOps, Platform
-Engineering and Cloud Security teams use to deploy AI agents on their
-infrastructure. No agent executes an infrastructure action without a policy
+Grantline (formerly Loom) is an open-source harness for running AI agents on
+infrastructure, built for SRE, DevOps, Platform Engineering and Cloud Security
+work. No agent executes an infrastructure action without a policy
 verdict, and the project is heading towards plan-scoped cloud access: the
 reviewed plan becomes the credential. This page says what is shipped, what
 is being worked on now, the bet being validated, what might come next, and
@@ -64,7 +64,7 @@ reaches a first policy verdict, and then deploys its first agent.
    requests or a schedule, that posts the plan as a pull request comment
    and only references secrets through `${{ secrets.* }}`.
 
-## The bet: plan-scoped cloud credentials (validating)
+## The bet: plan-scoped cloud credentials (looking for teams to validate it)
 
 Problem: agents apply changes with standing cloud credentials. A policy
 verdict decides what the agent is allowed to run, but nothing in the cloud
@@ -74,7 +74,8 @@ Idea: the reviewed plan becomes the credential. `grantline apply` assumes a
 role with a short-lived session whose session policy is derived from the
 plan, so AWS itself refuses anything outside it.
 
-Status: being validated with SRE and cloud security teams. Building starts
+Status: not built, and not validated yet. We are looking for SRE and cloud
+security teams to tell us whether this solves a real problem. Building starts
 when at least two teams confirm they would run it on a real account.
 
 Done when (first version: AWS and Terraform/OpenTofu):
